@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>企业物料反查 & BOM比对系统 (V3.0)</title>
+    <title>企业物料反查 & BOM比对系统 (V3.1 修正版)</title>
     <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/localforage/1.10.0/localforage.min.js"></script>
     
@@ -11,7 +11,7 @@
         body { font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif; max-width: 1100px; margin: 0 auto; padding: 20px; background-color: #f5f7fa; color: #333; }
         .container { background: white; padding: 0; border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); overflow: hidden; min-height: 80vh;}
         
-        /* ★★★ 顶部导航 Tab ★★★ */
+        /* 顶部导航 Tab */
         .nav-tabs { display: flex; background: #f8f9fa; border-bottom: 1px solid #eee; }
         .nav-item { 
             flex: 1; text-align: center; padding: 20px; cursor: pointer; font-size: 16px; font-weight: bold; color: #7f8c8d; 
@@ -45,7 +45,15 @@
         /* 输入框与按钮 */
         .input-group { display: flex; gap: 15px; margin-bottom: 15px; }
         .input-field { flex: 1; }
-        input[type="text"] { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 4px; }
+        
+        /* ★★★ 修正点：输入框样式还原 ★★★ */
+        input[type="text"] { 
+            width: 100%; 
+            padding: 10px; /* 改回 10px */
+            border: 1px solid #ddd; 
+            border-radius: 4px; 
+            box-sizing: border-box; /* 加回此属性，确保大小计算正确 */
+        }
         
         button { border: none; padding: 12px 25px; border-radius: 4px; cursor: pointer; font-size: 15px; transition: 0.3s; }
         .btn-primary { background-color: #3498db; color: white; width: 100%; }
@@ -65,13 +73,12 @@
         .copy-cell:hover { background-color: #e3f2fd !important; color: #1976d2; font-weight: bold; }
         .copy-cell:active { background-color: #bbdefb !important; }
 
-        /* ★★★ BOM 比对结果专用样式 ★★★ */
+        /* BOM 比对结果专用样式 */
         .status-badge { padding: 4px 8px; border-radius: 4px; font-weight: bold; font-size: 12px; display: inline-block; text-align: center; width: 60px; }
-        .status-ok { background: #d4edda; color: #155724; }      /* 匹配 */
-        .status-warn { background: #fff3cd; color: #856404; }    /* 规格不符 */
-        .status-err { background: #f8d7da; color: #721c24; }     /* 未找到 */
+        .status-ok { background: #d4edda; color: #155724; }
+        .status-warn { background: #fff3cd; color: #856404; }
+        .status-err { background: #f8d7da; color: #721c24; }
 
-        /* 差异高亮文字 */
         .diff-text { color: #e74c3c; text-decoration: line-through; margin-right: 5px; font-size: 0.9em; }
         .correct-text { color: #27ae60; font-weight: bold; }
 
@@ -92,9 +99,9 @@
         <h1>系统库管理 <span id="dbIndicator" class="db-status">连接中...</span></h1>
         
         <div class="section">
-            <div class="upload-box" onclick="document.getElementById('sysFileInput').click()">
+            <label>1. 上传 Excel/CSV 系统表 (支持多选/追加)</label> <div class="upload-box" onclick="document.getElementById('sysFileInput').click()">
                 <div style="font-size:24px">📂</div>
-                <span>上传系统代码表 (自动记忆/支持追加)</span>
+                <span>点击上传系统代码表</span>
                 <input type="file" id="sysFileInput" multiple accept=".xls,.xlsx,.csv" onchange="handleSysFiles(this.files)">
             </div>
             <div id="fileListArea" class="file-list"></div>
@@ -105,11 +112,11 @@
         </div>
 
         <div class="section">
-            <label>快速查询</label>
+            <label>2. 输入查询条件 (支持任意组合)</label>
             <div class="input-group">
-                <div class="input-field"><input type="text" id="pnInput" placeholder="品号"></div>
-                <div class="input-field"><input type="text" id="nameInput" placeholder="品名"></div>
-                <div class="input-field"><input type="text" id="specInput" placeholder="规格"></div>
+                <div class="input-field"><input type="text" id="pnInput" placeholder="输入品号 (如 30101)"></div>
+                <div class="input-field"><input type="text" id="nameInput" placeholder="输入品名 (如 电阻)"></div>
+                <div class="input-field"><input type="text" id="specInput" placeholder="输入规格 (如 10k)"></div>
             </div>
             <div style="display:flex; gap:10px">
                 <button class="btn-primary" id="searchBtn" onclick="searchData()" disabled>查询</button>
